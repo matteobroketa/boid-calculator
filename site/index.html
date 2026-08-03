@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071016">
+  <meta name="description" content="A deterministic, high-performance boid movement visualizer and trajectory calculator.">
+  <meta property="og:title" content="Boid Calculator">
+  <meta property="og:description" content="Explore deterministic collective movement in the browser and reproduce it with Python.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://matteobroketa.github.io/boid-calculator/">
+  <link rel="canonical" href="https://matteobroketa.github.io/boid-calculator/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/styles.css">
+  <title>Boid Calculator · Collective Motion Laboratory</title>
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive boid movement simulation"></canvas>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
+
+  <header class="topbar panel">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <div><h1>BOID CALCULATOR</h1><p>Deterministic collective movement</p></div>
+    </div>
+    <div class="status-row">
+      <div class="status"><i></i><span>Engine</span><b id="statusEngine">Live</b></div>
+      <div class="status"><span>Physics</span><b id="statusPhysics">120 Hz</b></div>
+      <div class="status"><span>Agents</span><b id="statusAgents">420</b></div>
+      <div class="status"><span>Render</span><b id="statusFps">60 fps</b></div>
+      <div class="status"><span>Quality</span><b id="statusQuality">Full</b></div>
+    </div>
+    <div class="top-actions">
+      <button id="mobileControls" class="icon-button mobile-only" title="Controls" aria-label="Open controls">☰</button>
+      <button id="snapshotButton" class="icon-button" title="Save PNG" aria-label="Save PNG">▣</button>
+      <button id="fullscreenButton" class="icon-button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+      <a class="icon-button" href="https://github.com/matteobroketa/boid-calculator" title="Repository" aria-label="GitHub repository">⌘</a>
+    </div>
+  </header>
+
+  <aside id="controlsPanel" class="side-panel controls panel">
+    <div class="panel-heading"><div><h2>Model controls</h2><span id="seedLabel">seed 8417</span></div><button id="closeControls" class="icon-button mobile-only">×</button></div>
+    <div id="controlSections" class="panel-scroll"></div>
+  </aside>
+
+  <aside class="side-panel analytics panel">
+    <div class="panel-heading"><div><h2>Live observatory</h2><span>rolling performance</span></div></div>
+    <div class="panel-scroll">
+      <div class="metric-grid">
+        <article><label>Polarization</label><strong id="metricPolarization">0.000</strong><small>heading order</small></article>
+        <article><label>Mean speed</label><strong id="metricSpeed">0.0</strong><small>px · s⁻¹</small></article>
+        <article><label>Neighbors</label><strong id="metricNeighbors">0.0</strong><small>accepted mean</small></article>
+        <article><label>Spacing</label><strong id="metricSpacing">0.0</strong><small>nearest px</small></article>
+      </div>
+      <article class="chart-card"><div class="chart-heading"><span>Collective state</span><b id="stateLabel">forming</b></div><canvas id="orderChart"></canvas><div class="legend"><i class="cyan"></i> polarization <i class="violet"></i> speed</div></article>
+      <article class="chart-card"><div class="chart-heading"><span>Frame timing</span><b id="frameLabel">stable</b></div><canvas id="frameChart"></canvas><div class="legend"><i class="cyan"></i> FPS <i class="violet"></i> physics load</div></article>
+      <article class="insight"><b id="insightTitle">Coherent flock</b><p id="insightText">Local alignment is beginning to dominate random heading variation.</p></article>
+      <article class="python-card">
+        <span>PYTHON PARITY</span>
+        <code>pip install boid-calculator</code>
+        <p>The package exposes the same parameters, presets, boundaries, metrics, and fixed-step trajectory calculations.</p>
+      </article>
+    </div>
+  </aside>
+
+  <div id="interactionHint">Hold to attract · Shift to repel · Double-click to add obstacle · Right-click obstacle to remove</div>
+
+  <nav class="dock panel" aria-label="Simulation controls">
+    <button id="playButton" class="play-button" aria-label="Pause">Ⅱ</button>
+    <button id="stepButton" class="icon-button" title="Single step">▷|</button>
+    <div class="divider"></div>
+    <div id="presetButtons" class="preset-row"></div>
+    <div class="divider"></div>
+    <button id="resetButton" class="icon-button" title="Reset">↺</button>
+    <button id="hidePanelsButton" class="icon-button" title="Hide panels">▥</button>
+  </nav>
+
+  <div id="toast" role="status"></div>
+
+  <script src="assets/model.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

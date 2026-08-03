@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a focused improvement to the model, application, or package.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Browser visualizer
+        - Python package
+        - Shared movement model
+        - Export and interoperability
+        - Documentation
+        - Development tooling
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Explain the concrete workflow or scientific need.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest useful implementation and expected output.
+    validations:
+      required: true
+  - type: textarea
+    id: parity
+    attributes:
+      label: Browser/Python parity considerations
+      description: State whether this should affect trajectories, visuals only, or both runtimes.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues for a similar request.
+          required: true

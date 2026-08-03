@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: Boid Calculator
+message: "Please cite this software using the metadata below."
+type: software
+authors:
+  - family-names: Broketa
+    given-names: Matteo
+version: 1.0.0
+date-released: 2026-08-03
+license: MIT
+repository-code: "https://github.com/matteobroketa/boid-calculator"
+url: "https://matteobroketa.github.io/boid-calculator/"
+keywords:
+  - boids
+  - flocking
+  - collective motion
+  - simulation

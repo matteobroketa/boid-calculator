@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "engine_version": "1.0.0",
+  "repository": "boid-calculator",
+  "import_name": "boid_calculator",
+  "parameters": {
+    "count": {
+      "type": "integer",
+      "default": 420,
+      "minimum": 20,
+      "maximum": 1500,
+      "step": 10,
+      "category": "population",
+      "label": "Boids",
+      "unit": "agents",
+      "trajectory": true,
+      "description": "Number of simulated agents."
+    },
+    "time_scale": {
+      "type": "number",
+      "default": 1.0,
+      "minimum": 0.1,
+      "maximum": 2.0,
+      "step": 0.05,
+      "category": "population",
+      "label": "Time scale",
+      "unit": "x",
+      "trajectory": true,
+      "description": "Multiplier applied to elapsed simulation time."
+    },
+    "physics_hz": {
+      "type": "integer",
+      "default": 120,
+      "minimum": 60,
+      "maximum": 240,
+      "step": 60,
+      "category": "population",
+      "label": "Physics frequency",
+      "unit": "Hz",
+      "trajectory": true,
+      "description": "Fixed simulation updates per second."
+    },
+    "seed": {
+      "type": "integer",
+      "default": 8417,
+      "minimum": 1,
+      "maximum": 9999,
+      "step": 1,
+      "category": "population",
+      "label": "Deterministic seed",
+      "trajectory": true,
+      "description": "Seed used for initialization and deterministic drift."
+    },
+    "separation": {
+      "type": "number",
+      "default": 2.15,
+      "minimum": 0.0,
+      "maximum": 4.0,
+      "step": 0.05,
+      "category": "forces",
+      "label": "Separation",
+      "trajectory": true,
+      "description": "Strength of short-range collision avoidance."
+    },
+    "alignment": {
+      "type": "number",
+      "default": 1.05,
+      "minimum": 0.0,
+      "maximum": 4.0,
+      "step": 0.05,
+      "category": "forces",
+      "label": "Alignment",
+      "trajectory": true,
+      "description": "Strength of local velocity matching."
+    },
+    "cohesion": {
+      "type": "number",
+      "default": 0.78,
+      "minimum": 0.0,
+      "maximum": 4.0,
+      "step": 0.05,
+      "category": "forces",
+      "label": "Cohesion",
+      "trajectory": true,
+      "description": "Strength of local center seeking."
+    },
+    "wander": {
+      "type": "number",
+      "default": 0.14,
+      "minimum": 0.0,
+      "maximum": 1.5,
+      "step": 0.01,
+      "category": "forces",
+      "label": "Organic drift",
+      "trajectory": true,
+      "description": "Strength of deterministic smooth drift."
+    },
+    "max_speed": {
+      "type": "number",
+      "default": 128.0,
+      "minimum": 25.0,
+      "maximum": 240.0,
+      "step": 1.0,
+      "category": "forces",
+      "label": "Maximum speed",
+      "unit": "px/s",
+      "trajectory": true,
+      "description": "Maximum agent speed."
+    },
+    "max_force": {
+      "type": "number",
+      "default": 112.0,
+      "minimum": 10.0,
+      "maximum": 300.0,
+      "step": 1.0,
+      "category": "forces",
+      "label": "Steering limit",
+      "unit": "px/s²",
+      "trajectory": true,
+      "description": "Maximum steering acceleration."
+    },
+    "perception": {
+      "type": "number",
+      "default": 76.0,
+      "minimum": 25.0,
+      "maximum": 180.0,
+      "step": 1.0,
+      "category": "perception",
+      "label": "Perception radius",
+      "unit": "px",
+      "trajectory": true,
+      "description": "Maximum metric neighbor distance."
+    },
+    "separation_radius": {
+      "type": "number",
+      "default": 27.0,
+      "minimum": 8.0,
+      "maximum": 80.0,
+      "step": 1.0,
+      "category": "perception",
+      "label": "Personal space",
+      "unit": "px",
+      "trajectory": true,
+      "description": "Distance within which separation is applied."
+    },
+    "fov": {
+      "type": "number",
+      "default": 285.0,
+      "minimum": 60.0,
+      "maximum": 360.0,
+      "step": 5.0,
+      "category": "perception",
+      "label": "Field of view",
+      "unit": "deg",
+      "trajectory": true,
+      "description": "Angular field of view centered on heading."
+    },
+    "neighbor_count": {
+      "type": "integer",
+      "default": 7,
+      "minimum": 3,
+      "maximum": 20,
+      "step": 1,
+      "category": "perception",
+      "label": "Topological neighbors",
+      "trajectory": true,
+      "description": "Maximum nearest neighbors used in topological mode."
+    },
+    "topological": {
+      "type": "boolean",
+      "default": true,
+      "category": "perception",
+      "label": "Nearest-neighbor topology",
+      "trajectory": true,
+      "description": "Use the nearest accepted neighbors instead of every neighbor in range."
+    },
+    "blind_separation": {
+      "type": "boolean",
+      "default": true,
+      "category": "perception",
+      "label": "Blind-spot separation",
+      "trajectory": true,
+      "description": "Apply separation behind the agent even outside its field of view."
+    },
+    "boundary": {
+      "type": "enum",
+      "default": "wrap",
+      "options": [
+        "wrap",
+        "contain",
+        "soft",
+        "bounce"
+      ],
+      "option_labels": {
+        "wrap": "Toroidal wrap",
+        "contain": "Steered containment · stay visible",
+        "soft": "Soft containment",
+        "bounce": "Elastic reflection"
+      },
+      "category": "environment",
+      "label": "Boundary model",
+      "trajectory": true,
+      "description": "World-edge behavior."
+    },
+    "flow": {
+      "type": "number",
+      "default": 0.12,
+      "minimum": 0.0,
+      "maximum": 2.0,
+      "step": 0.02,
+      "category": "environment",
+      "label": "Flow-field strength",
+      "trajectory": true,
+      "description": "Strength of the deterministic environmental vector field."
+    },
+    "obstacle_force": {
+      "type": "number",
+      "default": 2.4,
+      "minimum": 0.0,
+      "maximum": 5.0,
+      "step": 0.05,
+      "category": "environment",
+      "label": "Obstacle avoidance",
+      "trajectory": true,
+      "description": "Strength of look-ahead obstacle avoidance."
+    },
+    "predator_force": {
+      "type": "number",
+      "default": 3.2,
+      "minimum": 0.0,
+      "maximum": 6.0,
+      "step": 0.05,
+      "category": "environment",
+      "label": "Predator response",
+      "trajectory": true,
+      "description": "Strength of avoidance around the predator."
+    },
+    "predator": {
+      "type": "boolean",
+      "default": false,
+      "category": "environment",
+      "label": "Predator enabled",
+      "trajectory": true,
+      "description": "Enable the autonomous predator."
+    },
+    "color_mode": {
+      "type": "enum",
+      "default": "heading",
+      "options": [
+        "heading",
+        "speed",
+        "neighbors",
+        "mono"
+      ],
+      "option_labels": {
+        "heading": "Heading spectrum",
+        "speed": "Velocity heat",
+        "neighbors": "Local density",
+        "mono": "Pearlescent white"
+      },
+      "category": "visual",
+      "label": "Chromatic mapping",
+      "trajectory": false,
+      "description": "Color mapping used by the browser renderer."
+    },
+    "trail": {
+      "type": "number",
+      "default": 0.82,
+      "minimum": 0.0,
+      "maximum": 0.98,
+      "step": 0.01,
+      "category": "visual",
+      "label": "Trail persistence",
+      "trajectory": false,
+      "description": "Visual trail persistence."
+    },
+    "boid_size": {
+      "type": "number",
+      "default": 1.0,
+      "minimum": 0.5,
+      "maximum": 2.4,
+      "step": 0.05,
+      "category": "visual",
+      "label": "Boid scale",
+      "trajectory": true,
+      "description": "Visual boid scale; also informs the visible containment inset."
+    },
+    "glow": {
+      "type": "number",
+      "default": 1.1,
+      "minimum": 0.0,
+      "maximum": 2.0,
+      "step": 0.05,
+      "category": "visual",
+      "label": "Luminescence",
+      "trajectory": false,
+      "description": "Visual glow strength."
+    },
+    "vectors": {
+      "type": "boolean",
+      "default": false,
+      "category": "visual",
+      "label": "Velocity vectors",
+      "trajectory": false,
+      "description": "Render velocity vectors."
+    },
+    "halos": {
+      "type": "boolean",
+      "default": false,
+      "category": "visual",
+      "label": "Perception halos",
+      "trajectory": false,
+      "description": "Render perception radii."
+    },
+    "show_grid": {
+      "type": "boolean",
+      "default": false,
+      "category": "visual",
+      "label": "Spatial grid",
+      "trajectory": false,
+      "description": "Render the spatial hash grid."
+    },
+    "adaptive": {
+      "type": "boolean",
+      "default": true,
+      "category": "visual",
+      "label": "Adaptive rendering",
+      "trajectory": false,
+      "description": "Allow rendering quality to adapt to measured frame time."
+    }
+  },
+  "presets": {
+    "murmuration": {},
+    "bait_ball": {
+      "count": 620,
+      "separation": 2.6,
+      "alignment": 1.42,
+      "cohesion": 1.72,
+      "perception": 64.0,
+      "separation_radius": 22.0,
+      "fov": 330.0,
+      "neighbor_count": 8,
+      "max_speed": 148.0,
+      "max_force": 156.0,
+      "boundary": "contain",
+      "flow": 0.22,
+      "predator": true,
+      "predator_force": 4.5,
+      "color_mode": "speed",
+      "trail": 0.88,
+      "glow": 1.4
+    },
+    "migration": {
+      "count": 300,
+      "separation": 1.55,
+      "alignment": 2.25,
+      "cohesion": 0.58,
+      "perception": 98.0,
+      "separation_radius": 31.0,
+      "fov": 235.0,
+      "neighbor_count": 7,
+      "max_speed": 112.0,
+      "max_force": 78.0,
+      "boundary": "wrap",
+      "flow": 0.32,
+      "color_mode": "heading",
+      "trail": 0.72,
+      "glow": 0.85
+    },
+    "crystal_swarm": {
+      "count": 760,
+      "separation": 3.05,
+      "alignment": 0.72,
+      "cohesion": 1.12,
+      "perception": 52.0,
+      "separation_radius": 22.0,
+      "fov": 360.0,
+      "neighbor_count": 6,
+      "max_speed": 92.0,
+      "max_force": 186.0,
+      "boundary": "wrap",
+      "flow": 0.05,
+      "color_mode": "neighbors",
+      "trail": 0.91,
+      "boid_size": 0.82,
+      "glow": 1.65
+    },
+    "nocturne": {
+      "count": 500,
+      "separation": 1.28,
+      "alignment": 0.32,
+      "cohesion": 0.46,
+      "perception": 84.0,
+      "separation_radius": 18.0,
+      "fov": 170.0,
+      "topological": false,
+      "max_speed": 178.0,
+      "max_force": 164.0,
+      "boundary": "wrap",
+      "flow": 0.88,
+      "wander": 0.58,
+      "color_mode": "heading",
+      "trail": 0.93,
+      "boid_size": 0.92,
+      "glow": 1.8
+    }
+  }
+}

@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize text files across operating systems.
+* text=auto eol=lf
+
+# Keep binary release artifacts byte-for-byte unchanged.
+*.whl binary
+*.gz binary
+*.png binary
+*.webm binary

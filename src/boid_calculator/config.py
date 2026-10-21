@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, fields
 import json
+import math
 from importlib.resources import files
 from typing import Any, ClassVar, Literal
 
@@ -80,6 +81,8 @@ class SimulationConfig:
 
     @classmethod
     def from_dict(cls, values: dict[str, Any], *, strict: bool = True) -> "SimulationConfig":
+        if not isinstance(values, dict):
+            raise ValueError("Configuration settings must contain an object")
         unknown = set(values) - cls.PARAMETER_NAMES
         if strict and unknown:
             raise ValueError(f"Unknown configuration keys: {', '.join(sorted(unknown))}")
@@ -126,6 +129,8 @@ class SimulationConfig:
             elif kind == "number":
                 if isinstance(value, bool) or not isinstance(value, (int, float)):
                     raise TypeError(f"{name} must be numeric")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError(f"{name} must be finite")
             minimum = rule.get("minimum")
             maximum = rule.get("maximum")
             if minimum is not None and value < minimum:

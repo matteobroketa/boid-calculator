@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Iterable
 
 
@@ -12,6 +13,12 @@ class Obstacle:
     radius: float
 
     def __post_init__(self) -> None:
+        for name in ("x", "y", "radius"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError(f"Obstacle {name} must be numeric")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError(f"Obstacle {name} must be finite")
         if self.radius <= 0:
             raise ValueError("Obstacle radius must be positive")
 

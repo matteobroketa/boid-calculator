@@ -15,7 +15,15 @@ def load_configuration(path: str | Path) -> tuple[SimulationConfig, list[Obstacl
         raise ValueError("Configuration file must contain a JSON object")
     config_data = data.get("config", data)
     config = SimulationConfig.from_dict(config_data)
-    obstacles = [Obstacle(float(item["x"]), float(item["y"]), float(item.get("radius", item.get("r")))) for item in data.get("obstacles", [])]
+    obstacle_data = data.get("obstacles", [])
+    if not isinstance(obstacle_data, list):
+        raise ValueError("Obstacles must be a list")
+    obstacles = []
+    for index, item in enumerate(obstacle_data, start=1):
+        if not isinstance(item, dict) or "x" not in item or "y" not in item:
+            raise ValueError(f"Obstacle {index} must contain x, y, and a positive radius")
+        radius = item.get("radius", item.get("r"))
+        obstacles.append(Obstacle(item["x"], item["y"], radius))
     return config, obstacles
 
 

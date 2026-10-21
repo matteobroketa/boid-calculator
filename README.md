@@ -151,6 +151,8 @@ boid-calculator presets
 boid-calculator schema --output model-spec.json
 ```
 
+Configuration imports validate every setting and obstacle before changing the browser simulation. Invalid files leave the active configuration and obstacles intact. Numeric values must be finite, obstacle radii must be positive, and separation radius must not exceed perception. The browser keeps those two sliders consistent so exported files also load in Python. Corrupt saved browser preferences fall back to defaults.
+
 ## Shared parameter model
 
 `model/model_spec.json` is authoritative. It records every parameter's type, default, range, step size, category, description, and whether it affects trajectories.
@@ -202,6 +204,7 @@ This creates `dist/boid-calculator.html`, which can be opened locally without a 
 ```bash
 python scripts/sync_model.py --check
 python -m pytest
+node --test tests/*.test.cjs
 ruff check .
 python -m build
 python -m twine check dist/*

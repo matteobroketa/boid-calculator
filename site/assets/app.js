@@ -8,24 +8,7 @@
   const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a || 1), 0, 1); return t * t * (3 - 2 * t); };
   const $ = id => document.getElementById(id);
   const defaults = () => Object.fromEntries(Object.entries(PARAMS).map(([k, v]) => [k, v.default]));
-  const sanitize = input => {
-    const out = defaults();
-    for (const [name, rule] of Object.entries(PARAMS)) {
-      if (!(name in input)) continue;
-      let value = input[name];
-      if (rule.type === 'boolean') value = !!value;
-      else if (rule.type === 'enum') value = rule.options.includes(value) ? value : rule.default;
-      else {
-        value = Number(value);
-        if (!Number.isFinite(value)) value = rule.default;
-        value = clamp(value, rule.minimum, rule.maximum);
-        if (rule.type === 'integer') value = Math.round(value);
-      }
-      out[name] = value;
-    }
-    out.separation_radius = Math.min(out.separation_radius, out.perception);
-    return out;
-  };
+  const sanitize = input => window.BoidConfiguration.sanitizeConfig(input, SPEC);
   const presetConfig = name => sanitize({ ...defaults(), ...(SPEC.presets[name] || {}) });
   const encodeState = object => {
     const bytes = new TextEncoder().encode(JSON.stringify(object));
@@ -181,7 +164,7 @@
       if(category==='population'){const grid=buttonGrid([['New seed',()=>{config.seed=1+Math.floor(Math.random()*9999);syncControls();engine.reset();buildBackground();saveConfig();toast(`Seed ${config.seed}`);}],['Reset field',()=>{engine.reset();toast('Field reset');}]]);content.append(grid);}if(category==='environment'){content.append(buttonGrid([['Add obstacle',()=>addObstacle(width*.5,height*.5,38)],['Clear',()=>{obstacles.length=0;toast('Obstacles cleared');}]]));}if(category==='visual'){content.append(buttonGrid([['Export JSON',exportConfig],['Import JSON',()=>importInput.click()],['Metrics CSV',exportMetrics],['Copy state link',copyLink]]));}details.append(summary,content);container.append(details);}}
   function buttonGrid(buttons){const grid=document.createElement('div');grid.className='button-grid';for(const [text,handler] of buttons){const b=document.createElement('button');b.className='small-button';b.textContent=text;b.addEventListener('click',handler);grid.append(b);}return grid;}
   function rangeVisual(input){const min=Number(input.min),max=Number(input.max),value=Number(input.value);input.style.setProperty('--pct',`${(value-min)/(max-min)*100}%`);}
-  function changeParameter(name,value,input){config[name]=value;if(name==='separation_radius'&&config.separation_radius>config.perception)config.separation_radius=config.perception;if(input?.type==='range'){rangeVisual(input);const out=$(`output-${name}`);if(out)out.value=format(name,config[name]);}document.querySelectorAll('.preset-button').forEach(b=>b.classList.remove('active'));if(name==='count'){clearTimeout(changeParameter.countTimer);changeParameter.countTimer=setTimeout(()=>engine.reset(),90);}else if(name==='seed'){engine.reset();buildBackground();}else if(name==='boundary'){engine.constrain();clearTrails();}else if(name==='perception'){engine.buildGrid();}else if(['boid_size','adaptive'].includes(name))resize();saveConfig();}
+  function changeParameter(name,value,input){config[name]=value;if((name==='separation_radius'||name==='perception')&&config.separation_radius>config.perception){config.separation_radius=config.perception;syncControls();}if(input?.type==='range'){rangeVisual(input);const out=$(`output-${name}`);if(out)out.value=format(name,config[name]);}document.querySelectorAll('.preset-button').forEach(b=>b.classList.remove('active'));if(name==='count'){clearTimeout(changeParameter.countTimer);changeParameter.countTimer=setTimeout(()=>engine.reset(),90);}else if(name==='seed'){engine.reset();buildBackground();}else if(name==='boundary'){engine.constrain();clearTrails();}else if(name==='perception'){engine.buildGrid();}else if(['boid_size','adaptive'].includes(name))resize();saveConfig();}
   function syncControls(){for(const [name,rule] of Object.entries(PARAMS)){const input=$(`control-${name}`);if(!input)continue;if(rule.type==='boolean')input.checked=config[name];else{input.value=config[name];if(input.type==='range'){rangeVisual(input);$(`output-${name}`).value=format(name,config[name]);}}}updateStatus();}
   function applyPreset(name){config=presetConfig(name);activePreset=name;syncControls();engine.reset();buildBackground();document.querySelectorAll('.preset-button').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));saveConfig();toast(`${name.replaceAll('_',' ')} preset loaded`);}
   function buildPresets(){const row=$('presetButtons');for(const name of Object.keys(SPEC.presets)){const b=document.createElement('button');b.className='preset-button';b.dataset.preset=name;b.textContent=name.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());b.addEventListener('click',()=>applyPreset(name));row.append(b);}row.firstElementChild?.classList.add('active');}
@@ -189,7 +172,7 @@
   function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),1700);}
   function download(text,name,type){const blob=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
   function exportConfig(){download(JSON.stringify({app:'boid-calculator',version:1,config,obstacles:obstacles.map(({x,y,r})=>({x,y,radius:r}))},null,2),`boid-config-${config.seed}.json`,'application/json');toast('Configuration exported');}
-  const importInput=document.createElement('input');importInput.type='file';importInput.accept='application/json';importInput.hidden=true;document.body.append(importInput);importInput.addEventListener('change',async()=>{try{const data=JSON.parse(await importInput.files[0].text());config=sanitize(data.config||data);obstacles.length=0;for(const o of data.obstacles||[])obstacles.push({x:Number(o.x),y:Number(o.y),r:Number(o.radius??o.r),sprite:null});syncControls();engine.reset();resize();saveConfig();toast('Configuration imported');}catch(error){console.error(error);toast('Invalid configuration file');}importInput.value='';});
+  const importInput=document.createElement('input');importInput.type='file';importInput.accept='application/json';importInput.hidden=true;document.body.append(importInput);importInput.addEventListener('change',async()=>{try{const file=importInput.files[0];if(!file)return;const prepared=window.BoidConfiguration.parseConfiguration(JSON.parse(await file.text()),SPEC);config=prepared.config;obstacles.length=0;for(const obstacle of prepared.obstacles)obstacles.push(obstacle);syncControls();engine.reset();resize();saveConfig();toast('Configuration imported');}catch(error){console.error(error);toast('Invalid configuration file: '+error.message);}importInput.value='';});
   function exportMetrics(){const header='time_s,polarization,mean_speed_px_s,mean_neighbors,mean_nearest_spacing_px,render_fps,physics_cost_ms\n',body=history.rows.map(r=>[r.time,r.polarization,r.speed,r.neighbors,r.spacing,r.fps,r.physicsCost].map(v=>Number(v).toFixed(6)).join(',')).join('\n');download(header+body,`boid-metrics-${Date.now()}.csv`,'text/csv');toast('Metrics CSV exported');}
   async function copyLink(){const url=`${location.href.split('#')[0]}#state=${encodeState(config)}`;try{await navigator.clipboard.writeText(url);toast('State link copied');}catch{location.hash=`state=${encodeState(config)}`;toast('State stored in address');}}
   function snapshot(){render(1,0);const a=document.createElement('a');a.download=`boid-calculator-${Date.now()}.png`;a.href=canvas.toDataURL('image/png');a.click();}

@@ -12,7 +12,7 @@ def test_generated_model_assets_are_current():
 
 def test_site_assets_exist_and_index_references_them():
     index = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
-    for asset in ("assets/styles.css", "assets/model.js", "assets/app.js"):
+    for asset in ("assets/styles.css", "assets/model.js", "assets/config.js", "assets/app.js"):
         assert asset in index
         assert (ROOT / "site" / asset).exists()
 

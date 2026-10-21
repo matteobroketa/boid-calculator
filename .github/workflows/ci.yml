@@ -46,7 +46,9 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install build twine
       - run: node --check site/assets/model.js
+      - run: node --check site/assets/config.js
       - run: node --check site/assets/app.js
+      - run: node --test tests/*.test.cjs
       - run: python scripts/build_standalone.py
       - run: python -m build
       - run: python -m twine check dist/*.whl dist/*.tar.gz

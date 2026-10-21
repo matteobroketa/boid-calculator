@@ -178,6 +178,8 @@ For the complete calculation definitions, see [docs/model-equations.md](docs/mod
 
 ## Metrics
 
+Resetting the browser simulation (including a new seed, preset, or imported configuration) starts a fresh metrics history, so CSV exports do not mix separate runs. Pause and single-step controls display the latest completed physics state.
+
 The browser and Python package expose:
 
 - Polarization: magnitude of the mean unit heading, from zero to one.
@@ -205,10 +207,15 @@ This creates `dist/boid-calculator.html`, which can be opened locally without a 
 python scripts/sync_model.py --check
 python -m pytest
 node --test tests/*.test.cjs
+npm ci
+npx playwright install chromium
+npm run test:browser
 ruff check .
 python -m build
-python -m twine check dist/*
+python -m twine check dist/*.whl dist/*.tar.gz
 ```
+
+Browser checks run against the Pages source by default. After building, run `npm run test:browser -- dist/boid-calculator.html` to check the standalone artifact too. On Linux, use `npx playwright install --with-deps chromium` if browser system libraries are missing.
 
 ## Scientific scope
 

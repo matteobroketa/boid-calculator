@@ -49,7 +49,11 @@ jobs:
       - run: node --check site/assets/config.js
       - run: node --check site/assets/app.js
       - run: node --test tests/*.test.cjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
       - run: python scripts/build_standalone.py
+      - run: npm run test:browser -- dist/boid-calculator.html
       - run: python -m build
       - run: python -m twine check dist/*.whl dist/*.tar.gz
       - name: Smoke-test built wheel
